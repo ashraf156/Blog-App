@@ -1,0 +1,38 @@
+{
+  "name": "blog-app",
+  "version": "1.0.0",
+  "description": "Blog Project",
+  "main": "server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "server": "nodemon backend/server.js",
+    "client": "npm start --prefix frontend",
+    "dev": "concurrently \"npm run server\" \"npm run client\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ashraf156/Blog-App.git"
+  },
+  "author": "Ashraf hamed",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/ashraf156/Blog-App/issues"
+  },
+  "homepage": "https://github.com/ashraf156/Blog-App#readme",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "colors": "^1.4.0",
+    "concurrently": "^9.2.1",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "express-fileupload": "^1.5.2",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.6.1",
+    "multer": "^2.1.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
