@@ -1,64 +1,63 @@
+import {
+  BrowserRouter as Router,
+  Routes,
+  Route,
+  Navigate,
+  useParams,
+} from "react-router-dom"
+import { useAuth } from "./app/hooks"
+import { Header } from "./components/Header"
+import { Footer } from "./components/Footer"
+import { Home } from "./components/Home"
+import { Login } from "./components/Login"
+import { Register } from "./components/Register"
+import { CreatePost } from "./components/CreatePost"
+import { PostDetail } from "./components/PostDetail"
+import { Profile } from "./components/Profile"
 import "./App.css"
-import { Counter } from "./features/counter/Counter"
-import { Quotes } from "./features/quotes/Quotes"
-import logo from "./logo.svg"
 
-export const App = () => (
-  <div className="App">
-    <header className="App-header">
-      <img src={logo} className="App-logo" alt="logo" />
-      <Counter />
-      <p>
-        Edit <code>src/App.tsx</code> and save to reload.
-      </p>
-      <Quotes />
-      <span>
-        <span>Learn </span>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          React
-        </a>
-        <span>, </span>
-        <a
-          className="App-link"
-          href="https://redux.js.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Redux
-        </a>
-        <span>, </span>
-        <a
-          className="App-link"
-          href="https://redux-toolkit.js.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Redux Toolkit
-        </a>
-        <span>, </span>
-        <a
-          className="App-link"
-          href="https://react-redux.js.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          React Redux
-        </a>
-        ,<span> and </span>
-        <a
-          className="App-link"
-          href="https://reselect.js.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Reselect
-        </a>
-      </span>
-    </header>
-  </div>
-)
+const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
+  const { user } = useAuth()
+  return user ? <>{children}</> : <Navigate to="/login" />
+}
+
+const PostDetailWrapper = () => {
+  const { postId } = useParams<{ postId: string }>()
+  return postId ? <PostDetail postId={postId} /> : <Navigate to="/" />
+}
+
+const ProfileWrapper = () => {
+  const { userId } = useParams<{ userId: string }>()
+  return userId ? <Profile userId={userId} /> : <Navigate to="/" />
+}
+
+export const App = () => {
+  return (
+    <Router>
+      <div
+        style={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}
+      >
+        <Header />
+        <main style={{ flex: 1 }}>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+            <Route
+              path="/create-post"
+              element={
+                <ProtectedRoute>
+                  <CreatePost />
+                </ProtectedRoute>
+              }
+            />
+            <Route path="/post/:postId" element={<PostDetailWrapper />} />
+            <Route path="/profile/:userId" element={<ProfileWrapper />} />
+            <Route path="*" element={<Navigate to="/" />} />
+          </Routes>
+        </main>
+        <Footer />
+      </div>
+    </Router>
+  )
+}

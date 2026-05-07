@@ -1,53 +1,411 @@
-# Blog App
+# BlogApp - Full Stack Blog Application
 
-A modern, full-stack blogging platform built with **React + Redux** for the frontend and **Express.js + MongoDB** for the backend. Users can create, edit, and share blog posts, interact with comments, and follow other users.
+A modern, full-stack blog application with user authentication, post management, comments, and social features. Built with React, Redux Toolkit, Express.js, and MongoDB.
 
 ## 🌟 Features
 
-### User Management
-- ✅ User registration and login with JWT authentication
-- ✅ User profiles with bio and avatar
-- ✅ Follow/unfollow users
-- ✅ View user profiles and their posts
-
-### Blog Posts
-- ✅ Create, read, update, and delete blog posts
-- ✅ Rich content with title, description, and images
-- ✅ Tag and categorize posts
-- ✅ Like/unlike posts
-- ✅ View count tracking
-- ✅ Publish/draft status
-- ✅ Pagination support
-
-### Comments & Engagement
-- ✅ Add comments to posts
-- ✅ Reply to comments (nested comments)
-- ✅ Edit and delete comments
-- ✅ Like/unlike comments
-- ✅ View comments with author details
-
-### Performance & Security
-- ✅ JWT-based authentication
+### User Features
+- ✅ User registration and authentication (JWT)
+- ✅ User profiles with follower/following
 - ✅ Password hashing with bcryptjs
-- ✅ CORS enabled
-- ✅ Input validation and error handling
-- ✅ Protected routes requiring authentication
-- ✅ Authorization checks (only authors can edit/delete)
+- ✅ Token-based authentication with auto-refresh
+- ✅ Profile management and updates
+
+### Blog Features
+- ✅ Create, read, update, delete posts
+- ✅ Like/unlike posts
+- ✅ View counts on posts
+- ✅ Post categories and tags
+- ✅ Rich post content with images
+- ✅ Full-text search on posts
+- ✅ Pagination for large datasets
+
+### Social Features
+- ✅ Nested comments with replies
+- ✅ Like comments
+- ✅ Follow/unfollow users
+- ✅ Social activity tracking
+- ✅ User-specific post feeds
+
+### Technical Features
+- ✅ Type-safe TypeScript frontend
+- ✅ Centralized Redux state management
+- ✅ Axios interceptors for auth
+- ✅ Responsive CSS Module styling
+- ✅ MongoDB with Mongoose ODM
+- ✅ RESTful API architecture
+- ✅ Environment-based configuration
+
+## 🏗️ Architecture
+
+```
+BlogApp/
+├── backend/              # Express.js API server
+│   ├── server.js        # Entry point
+│   ├── config/          # Database & cloudinary config
+│   ├── modles/          # MongoDB schemas
+│   ├── controllers/     # Business logic
+│   ├── routes/          # API routes
+│   ├── middleware/      # Auth & validation
+│   └── package.json
+│
+├── frontend/            # React TypeScript app
+│   ├── src/
+│   │   ├── app/        # Redux store & hooks
+│   │   ├── features/   # Redux slices
+│   │   ├── services/   # API layer
+│   │   ├── components/ # React components
+│   │   └── utils/      # Helpers
+│   ├── vite.config.ts
+│   └── package.json
+│
+└── README.md           # This file
+```
+
+## 🚀 Quick Start
+
+### Prerequisites
+- Node.js 16+
+- MongoDB local or Atlas connection
+- npm or yarn
+
+### Backend Setup
+
+1. **Navigate to backend**:
+   ```bash
+   cd backend
+   ```
+
+2. **Install dependencies**:
+   ```bash
+   npm install
+   ```
+
+3. **Create `.env` file**:
+   ```env
+   PORT=5000
+   MONGODB_URI=mongodb://localhost:27017/blogapp
+   JWT_SECRET=your_jwt_secret_key_here
+   CLOUDINARY_CLOUD_NAME=your_cloud_name
+   CLOUDINARY_API_KEY=your_api_key
+   CLOUDINARY_API_SECRET=your_api_secret
+   ```
+
+4. **Start MongoDB**:
+   ```bash
+   # If using local MongoDB
+   mongod
+   ```
+
+5. **Start server**:
+   ```bash
+   npm start
+   # Server runs at http://localhost:5000
+   ```
+
+### Frontend Setup
+
+1. **Navigate to frontend**:
+   ```bash
+   cd frontend
+   ```
+
+2. **Install dependencies**:
+   ```bash
+   npm install
+   ```
+
+3. **Create `.env` file**:
+   ```env
+   VITE_API_URL=http://localhost:5000/api
+   ```
+
+4. **Start development server**:
+   ```bash
+   npm run dev
+   # App runs at http://localhost:5173
+   ```
+
+## 📚 API Endpoints
+
+### Authentication
+- `POST /api/users/register` - Register new user
+- `POST /api/users/login` - Login user
+- `GET /api/users/profile/:id` - Get user profile
+
+### Posts
+- `GET /api/posts` - Get all posts (paginated)
+- `POST /api/posts` - Create post (protected)
+- `GET /api/posts/:id` - Get single post
+- `PUT /api/posts/:id` - Update post (protected)
+- `DELETE /api/posts/:id` - Delete post (protected)
+- `POST /api/posts/:id/like` - Like post (protected)
+- `DELETE /api/posts/:id/like` - Unlike post (protected)
+
+### Comments
+- `GET /api/comments?postId=X` - Get post comments
+- `POST /api/comments` - Create comment (protected)
+- `DELETE /api/comments/:id` - Delete comment (protected)
+- `POST /api/comments/:id/like` - Like comment (protected)
+
+### Users
+- `PUT /api/users/profile` - Update profile (protected)
+- `POST /api/users/:id/follow` - Follow user (protected)
+- `DELETE /api/users/:id/follow` - Unfollow user (protected)
+
+## 🗄️ Database Schema
+
+### User Model
+```javascript
+{
+  username: String (unique),
+  email: String (unique),
+  password: String (hashed),
+  avatar: String,
+  bio: String,
+  followers: [ObjectId],
+  following: [ObjectId],
+  posts: [ObjectId],
+  createdAt: Date,
+  updatedAt: Date
+}
+```
+
+### Post Model
+```javascript
+{
+  title: String,
+  content: String,
+  image: String,
+  author: ObjectId,
+  category: String,
+  tags: [String],
+  likes: [ObjectId],
+  likesCount: Number,
+  commentsCount: Number,
+  views: Number,
+  createdAt: Date,
+  updatedAt: Date
+}
+```
+
+### Comment Model
+```javascript
+{
+  content: String,
+  author: ObjectId,
+  post: ObjectId,
+  parentComment: ObjectId (for nested replies),
+  likes: [ObjectId],
+  likesCount: Number,
+  replies: [ObjectId],
+  createdAt: Date,
+  updatedAt: Date
+}
+```
+
+## 🔐 Authentication
+
+- Uses JWT (JSON Web Tokens) for stateless authentication
+- Tokens sent in `Authorization: Bearer <token>` header
+- Passwords hashed with bcryptjs (10 salt rounds)
+- Protected routes require valid token
+- Token stored in localStorage on frontend
+- Axios interceptor automatically adds token to requests
+- 401 errors redirect to login
+
+## 📱 Frontend Pages
+
+| Route | Component | Auth Required | Description |
+|-------|-----------|---------------|-------------|
+| `/` | Home | ❌ | Feed with all posts |
+| `/login` | Login | ❌ | User login |
+| `/register` | Register | ❌ | New user registration |
+| `/create-post` | CreatePost | ✅ | Create new post |
+| `/post/:id` | PostDetail | ❌ | Single post with comments |
+| `/profile/:id` | Profile | ❌ | User profile page |
+
+## 🛠️ Development Scripts
+
+### Backend
+```bash
+npm start          # Start server
+npm run dev        # Start with nodemon (auto-reload)
+npm test          # Run tests
+```
+
+### Frontend
+```bash
+npm run dev        # Start dev server
+npm run build      # Production build
+npm run lint       # Run ESLint
+npm run test       # Run tests
+npm run format     # Format code
+npm run type-check # Check TypeScript
+```
+
+## 🎨 Styling
+
+- **CSS Modules** for component-scoped styles
+- **Responsive Design**: Mobile-first approach
+- **Breakpoints**: 768px (tablet), 1024px (desktop)
+- **Color Palette**: 
+  - Primary: #667eea
+  - Secondary: #f0f0f0
+  - Danger: #ff6b6b
+  - Success: #10b981
+
+## 📦 Dependencies
+
+### Backend
+- express: ^5.0.0
+- mongoose: ^9.6.1
+- jsonwebtoken: ^9.0.3
+- bcryptjs: ^2.4.3
+- cors: ^2.8.5
+- dotenv: ^16.0.0
+- cloudinary: ^1.40.0
+
+### Frontend
+- react: ^19.0.0
+- react-dom: ^19.0.0
+- react-router-dom: ^7.14.2
+- @reduxjs/toolkit: ^2.6.1
+- react-redux: ^9.2.0
+- axios: ^1.16.0
+- typescript: ^5.8.0
+
+## 🐛 Troubleshooting
+
+### Backend Issues
+
+**MongoDB Connection Error**
+- Ensure MongoDB is running: `mongod`
+- Check connection string in `.env`
+- Verify database name matches
+
+**"next is not a function" Error**
+- Fixed in User model: removed async from pre-save hook
+- Use `return` instead of `next()`
+
+**CORS Errors**
+- Backend CORS is configured for all origins
+- Check frontend API URL matches backend
+
+### Frontend Issues
+
+**401 Unauthorized Errors**
+- Token might have expired
+- Check localStorage has token
+- Verify token format in headers
+
+**API Call Failures**
+- Ensure backend is running on correct port
+- Check VITE_API_URL environment variable
+- Open DevTools → Network tab to see requests
+
+**Components Not Updating**
+- Check Redux DevTools extension
+- Verify selectors in hooks
+- Ensure dispatch is called correctly
+
+## 📊 Performance Tips
+
+- Use React.memo for expensive components
+- Implement pagination for large datasets
+- Optimize images before uploading
+- Enable image compression (via Cloudinary)
+- Use code splitting with React.lazy()
+
+## 🔄 Common Workflows
+
+### Creating a Post
+1. Click "Create Post" button
+2. Fill in title, content, tags, category
+3. Upload optional image
+4. Click "Publish"
+5. Redirected to home feed
+
+### Following a User
+1. Visit user profile
+2. Click "Follow" button
+3. User added to your following list
+4. See their posts in feed
+
+### Commenting on Post
+1. Open post detail page
+2. Scroll to comments section
+3. Type comment in textarea
+4. Click "Post Comment"
+5. Comment appears immediately
+
+### Liking a Post
+1. On home feed or post detail
+2. Click heart icon
+3. Like count increases
+4. Unlike by clicking again
+
+## 📄 Project Documentation
+
+- [Backend Setup Guide](backend/BACKEND_SETUP.md)
+- [Frontend Setup Guide](frontend/FRONTEND_SETUP.md)
+- [API Documentation](backend/API.md)
+
+## 🚢 Deployment
+
+### Deploy Backend
+- **Heroku**: Recommended for quick deployment
+- **Railway**: Modern alternative
+- **Render**: Free tier available
+- **AWS EC2**: Full control, more complex
+
+### Deploy Frontend
+- **Vercel**: Optimized for Vite apps
+- **Netlify**: Simple drag-and-drop
+- **Cloudflare Pages**: Fast CDN
+- **AWS S3 + CloudFront**: Advanced
+
+## 📝 License
+
+MIT License - feel free to use this project
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create feature branch: `git checkout -b feature/amazing-feature`
+3. Commit changes: `git commit -m 'Add amazing feature'`
+4. Push to branch: `git push origin feature/amazing-feature`
+5. Open Pull Request
+
+## 💡 Future Enhancements
+
+- [ ] Real-time notifications with Socket.io
+- [ ] Direct messaging between users
+- [ ] Email notifications
+- [ ] Dark mode support
+- [ ] Advanced search and filters
+- [ ] Post scheduling
+- [ ] Analytics dashboard
+- [ ] Admin panel
+- [ ] Payment integration
+- [ ] API rate limiting
+
+## 📞 Support
+
+For questions or issues:
+1. Check troubleshooting section above
+2. Review logs in console/terminal
+3. Check GitHub Issues
+4. Open a new issue with details
+
+## 🎉 Acknowledgments
+
+Built as a learning project for full-stack development with modern JavaScript/React ecosystem.
 
 ---
 
-## 📚 Project Structure
-
-```
-Blog App/
-├── backend/
-│   ├── config/
-│   │   ├── db.js                 # MongoDB connection
-│   │   └── cloudinary.js         # Image upload config
-│   ├── controllers/
-│   │   ├── userController.js     # User operations
-│   │   ├── postController.js     # Post CRUD
-│   │   └── commentController.js  # Comment CRUD
+**Last Updated**: 2024
+**Version**: 1.0.0
 │   ├── middleware/
 │   │   └── auth.js               # JWT authentication
 │   ├── modles/

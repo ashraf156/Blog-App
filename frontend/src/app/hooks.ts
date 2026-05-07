@@ -10,3 +10,45 @@ import type { AppDispatch, RootState } from "./store"
 // Use throughout your app instead of plain `useDispatch` and `useSelector`
 export const useAppDispatch = useDispatch.withTypes<AppDispatch>()
 export const useAppSelector = useSelector.withTypes<RootState>()
+
+// Auth hooks
+export const useAuth = () => {
+  const dispatch = useAppDispatch()
+  const { user, token, loading, error } = useAppSelector(state => state.auth)
+
+  return { user, token, loading, error, dispatch }
+}
+
+// Posts hooks
+export const usePosts = () => {
+  const dispatch = useAppDispatch()
+  const { posts, currentPost, loading, error, totalPages, currentPage } =
+    useAppSelector(state => state.posts)
+
+  return {
+    posts,
+    currentPost,
+    loading,
+    error,
+    totalPages,
+    currentPage,
+    dispatch,
+  }
+}
+
+// Comments hooks
+export const useComments = () => {
+  const dispatch = useAppDispatch()
+  const { comments, currentComment, loading, error, totalPages, currentPage } =
+    useAppSelector(state => state.comments)
+
+  return {
+    comments,
+    currentComment,
+    loading,
+    error,
+    totalPages,
+    currentPage,
+    dispatch,
+  }
+}
