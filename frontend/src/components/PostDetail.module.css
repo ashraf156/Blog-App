@@ -146,6 +146,15 @@
   color: #666;
 }
 
+.error-message {
+  background: #fff5f5;
+  color: #ff6b6b;
+  padding: 12px 16px;
+  border-radius: 6px;
+  margin-bottom: 20px;
+  border-left: 4px solid #ff6b6b;
+}
+
 .comments-section {
   background: white;
   padding: 40px;
@@ -234,6 +243,7 @@
   align-items: center;
   gap: 12px;
   margin-bottom: 12px;
+  position: relative;
 }
 
 .comment-avatar {
@@ -280,6 +290,25 @@
 }
 
 .comment-like:hover {
+  color: #ff6b6b;
+}
+
+.comment-like.liked {
+  color: #ff6b6b;
+}
+
+.comment-delete-btn {
+  background: none;
+  border: none;
+  color: #999;
+  cursor: pointer;
+  font-size: 16px;
+  padding: 4px 8px;
+  transition: color 0.3s;
+  margin-left: auto;
+}
+
+.comment-delete-btn:hover {
   color: #ff6b6b;
 }
 

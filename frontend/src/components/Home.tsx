@@ -1,4 +1,4 @@
-import { FC, useEffect } from "react"
+import { FC, useEffect, useState } from "react"
 import { usePosts, useAppDispatch } from "../app/hooks"
 import { getAllPosts } from "../features/posts/postsSlice"
 import { PostCard } from "./PostCard"
@@ -7,10 +7,23 @@ import "./Home.module.css"
 export const Home: FC = () => {
   const dispatch = useAppDispatch()
   const { posts, loading, error, currentPage, totalPages } = usePosts()
+  const [page, setPage] = useState(1)
 
   useEffect(() => {
-    dispatch(getAllPosts({ page: currentPage, limit: 10 }) as any)
-  }, [dispatch, currentPage])
+    dispatch(getAllPosts({ page, limit: 10 }) as any)
+  }, [dispatch, page])
+
+  const handlePreviousPage = () => {
+    if (page > 1) {
+      setPage(page - 1)
+    }
+  }
+
+  const handleNextPage = () => {
+    if (page < totalPages) {
+      setPage(page + 1)
+    }
+  }
 
   if (loading && posts.length === 0) {
     return <div className="home-loading">Loading posts...</div>
@@ -45,11 +58,15 @@ export const Home: FC = () => {
 
       {totalPages > 1 && (
         <div className="pagination">
-          <button disabled={currentPage === 1}>← Previous</button>
+          <button disabled={page === 1} onClick={handlePreviousPage}>
+            ← Previous
+          </button>
           <span>
-            Page {currentPage} of {totalPages}
+            Page {page} of {totalPages}
           </span>
-          <button disabled={currentPage === totalPages}>Next →</button>
+          <button disabled={page === totalPages} onClick={handleNextPage}>
+            Next →
+          </button>
         </div>
       )}
     </div>

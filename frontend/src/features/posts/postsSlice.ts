@@ -186,12 +186,18 @@ const postsSlice = createSlice({
         if (post) {
           post.likesCount = action.payload.likesCount
         }
+        if (state.currentPost?._id === action.payload.postId) {
+          state.currentPost.likesCount = action.payload.likesCount
+        }
       })
       // Unlike Post
       .addCase(unlikePost.fulfilled, (state, action: PayloadAction<any>) => {
         const post = state.posts.find(p => p._id === action.payload.postId)
         if (post) {
           post.likesCount = action.payload.likesCount
+        }
+        if (state.currentPost?._id === action.payload.postId) {
+          state.currentPost.likesCount = action.payload.likesCount
         }
       })
   },

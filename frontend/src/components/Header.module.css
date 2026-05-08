@@ -163,8 +163,14 @@
 /* Mobile Responsive */
 @media (max-width: 768px) {
   .container {
-    padding: 0 16px;
-    gap: 16px;
+    padding: 0 12px;
+    gap: 12px;
+    height: auto;
+    min-height: 70px;
+  }
+
+  .logoText {
+    font-size: 18px;
   }
 
   .nav {
@@ -172,23 +178,85 @@
   }
 
   .authSection {
-    flex-direction: column;
+    display: flex;
+    align-items: center;
     gap: 8px;
+    flex-wrap: wrap;
   }
 
-  .loginBtn,
+  .loginBtn {
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
   .registerBtn {
-    width: 100%;
-    text-align: center;
+    padding: 8px 16px;
+    font-size: 13px;
+    white-space: nowrap;
   }
 
   .userMenu {
-    width: 100%;
-    flex-direction: column;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
   }
 
   .userProfile {
-    width: 100%;
-    justify-content: center;
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+
+  .userProfile span {
+    display: none;
+  }
+
+  .userAvatar {
+    width: 32px;
+    height: 32px;
+  }
+
+  .logoutBtn {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    padding: 0 10px;
+    gap: 6px;
+  }
+
+  .logoIcon {
+    font-size: 20px;
+  }
+
+  .logoText {
+    font-size: 16px;
+  }
+
+  .loginBtn {
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+
+  .registerBtn {
+    padding: 7px 12px;
+    font-size: 12px;
+  }
+
+  .userProfile {
+    padding: 5px 8px;
+  }
+
+  .userAvatar {
+    width: 28px;
+    height: 28px;
+  }
+
+  .logoutBtn {
+    padding: 5px 10px;
+    font-size: 11px;
   }
 }

@@ -30,7 +30,10 @@ dist-ssr
 ./backend/config/cloudinary.js
 ./backend/config/redis.js
 ./backend/API_DOCUMENTATION.md
-BACKEND_API_DOCUMENTATION.md
-FRONTEND_API_DOCUMENTATION.md
+./backend/BACKEND_API_DOCUMENTATION.md
+./frontend/FRONTEND_API_DOCUMENTATION.md
+./backend/BACKEND_SETUP.md
+./frontend/FRONTEND_SETUP.md
+./backend/BACKEND_SETUP.md
 .yalc/
 yalc.lock

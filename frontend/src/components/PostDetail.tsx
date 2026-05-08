@@ -9,6 +9,9 @@ import {
 import {
   getPostComments,
   createComment,
+  deleteComment,
+  likeComment,
+  unlikeComment,
 } from "../features/comments/commentsSlice"
 import { useState } from "react"
 import "./PostDetail.module.css"
@@ -20,10 +23,19 @@ interface PostDetailProps {
 export const PostDetail: FC<PostDetailProps> = ({ postId }) => {
   const dispatch = useAppDispatch()
   const { currentPost, loading, error } = usePosts()
-  const { comments, loading: commentsLoading } = useComments()
+  const {
+    comments,
+    loading: commentsLoading,
+    error: commentsError,
+  } = useComments()
   const { user } = useAuth()
   const [commentContent, setCommentContent] = useState("")
   const [isLiked, setIsLiked] = useState(false)
+  const [commentError, setCommentError] = useState("")
+  const [editingCommentId, setEditingCommentId] = useState<string | null>(null)
+  const [commentLikes, setCommentLikes] = useState<{ [key: string]: boolean }>(
+    {},
+  )
 
   useEffect(() => {
     dispatch(getPostById(postId) as any)
@@ -36,6 +48,16 @@ export const PostDetail: FC<PostDetailProps> = ({ postId }) => {
     }
   }, [currentPost, user])
 
+  useEffect(() => {
+    if (comments && user) {
+      const likes: { [key: string]: boolean } = {}
+      comments.forEach(comment => {
+        likes[comment._id] = comment.likes.includes(user._id)
+      })
+      setCommentLikes(likes)
+    }
+  }, [comments, user])
+
   const handleLike = () => {
     if (!user) {
       window.location.href = "/login"
@@ -43,25 +65,78 @@ export const PostDetail: FC<PostDetailProps> = ({ postId }) => {
     }
 
     if (isLiked) {
-      dispatch(unlikePost(postId) as any)
+      dispatch(unlikePost(postId) as any).then(() => {
+        if (currentPost) {
+          setIsLiked(false)
+        }
+      })
     } else {
-      dispatch(likePost(postId) as any)
+      dispatch(likePost(postId) as any).then(() => {
+        if (currentPost) {
+          setIsLiked(true)
+        }
+      })
     }
-    setIsLiked(!isLiked)
   }
 
   const handleCommentSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+    setCommentError("")
+
     if (!user) {
       window.location.href = "/login"
       return
     }
 
-    if (commentContent.trim()) {
-      dispatch(
-        createComment({ postId, data: { content: commentContent } }) as any,
-      )
-      setCommentContent("")
+    if (!commentContent.trim()) {
+      setCommentError("Comment cannot be empty")
+      return
+    }
+
+    dispatch(
+      createComment({ postId, data: { content: commentContent } }) as any,
+    )
+      .then(() => {
+        setCommentContent("")
+        setCommentError("")
+      })
+      .catch((err: any) => {
+        setCommentError(err.message || "Failed to post comment")
+      })
+  }
+
+  const handleDeleteComment = (commentId: string) => {
+    if (window.confirm("Delete this comment?")) {
+      dispatch(deleteComment(commentId) as any).catch((err: any) => {
+        setCommentError(err.message || "Failed to delete comment")
+      })
+    }
+  }
+
+  const handleCommentLike = (commentId: string) => {
+    if (!user) {
+      window.location.href = "/login"
+      return
+    }
+
+    const isCurrentlyLiked = commentLikes[commentId]
+
+    if (isCurrentlyLiked) {
+      dispatch(unlikeComment(commentId) as any)
+        .then(() => {
+          setCommentLikes(prev => ({ ...prev, [commentId]: false }))
+        })
+        .catch((err: any) => {
+          setCommentError(err.message || "Failed to unlike comment")
+        })
+    } else {
+      dispatch(likeComment(commentId) as any)
+        .then(() => {
+          setCommentLikes(prev => ({ ...prev, [commentId]: true }))
+        })
+        .catch((err: any) => {
+          setCommentError(err.message || "Failed to like comment")
+        })
     }
   }
 
@@ -162,17 +237,27 @@ export const PostDetail: FC<PostDetailProps> = ({ postId }) => {
       <section className="comments-section">
         <h2>Comments ({currentPost.commentsCount})</h2>
 
+        {(commentError || commentsError) && (
+          <div className="error-message">{commentError || commentsError}</div>
+        )}
+
         {user && (
           <form className="comment-form" onSubmit={handleCommentSubmit}>
             <textarea
               value={commentContent}
-              onChange={e => setCommentContent(e.target.value)}
+              onChange={e => {
+                setCommentContent(e.target.value)
+                setCommentError("")
+              }}
               placeholder="Write a comment..."
               rows={3}
               required
             />
-            <button type="submit" disabled={!commentContent.trim()}>
-              Post Comment
+            <button
+              type="submit"
+              disabled={!commentContent.trim() || commentsLoading}
+            >
+              {commentsLoading ? "Posting..." : "Post Comment"}
             </button>
           </form>
         )}
@@ -186,36 +271,54 @@ export const PostDetail: FC<PostDetailProps> = ({ postId }) => {
         )}
 
         <div className="comments-list">
-          {commentsLoading ? (
+          {commentsLoading && comments.length === 0 ? (
             <p>Loading comments...</p>
           ) : comments.length > 0 ? (
-            comments.map(comment => (
-              <div key={comment._id} className="comment">
-                <div className="comment-header">
-                  <img
-                    src={
-                      comment.author.avatar || "https://via.placeholder.com/40"
-                    }
-                    alt={comment.author.username}
-                    className="comment-avatar"
-                  />
-                  <div className="comment-author">
-                    <p className="author-name">{comment.author.username}</p>
-                    <p className="comment-date">
-                      {new Date(comment.createdAt).toLocaleDateString()}
-                    </p>
+            comments.map(comment => {
+              const isCommentAuthor = user?._id === comment.author._id
+              const isCommentLiked = commentLikes[comment._id] || false
+
+              return (
+                <div key={comment._id} className="comment">
+                  <div className="comment-header">
+                    <img
+                      src={
+                        comment.author.avatar ||
+                        "https://via.placeholder.com/40"
+                      }
+                      alt={comment.author.username}
+                      className="comment-avatar"
+                    />
+                    <div className="comment-author">
+                      <p className="author-name">{comment.author.username}</p>
+                      <p className="comment-date">
+                        {new Date(comment.createdAt).toLocaleDateString()}
+                      </p>
+                    </div>
+                    {isCommentAuthor && (
+                      <button
+                        className="comment-delete-btn"
+                        onClick={() => handleDeleteComment(comment._id)}
+                        title="Delete comment"
+                      >
+                        ✕
+                      </button>
+                    )}
+                  </div>
+
+                  <p className="comment-content">{comment.content}</p>
+
+                  <div className="comment-actions">
+                    <button
+                      className={`comment-like ${isCommentLiked ? "liked" : ""}`}
+                      onClick={() => handleCommentLike(comment._id)}
+                    >
+                      ❤️ {comment.likesCount}
+                    </button>
                   </div>
                 </div>
-
-                <p className="comment-content">{comment.content}</p>
-
-                <div className="comment-actions">
-                  <button className="comment-like">
-                    ❤️ {comment.likesCount}
-                  </button>
-                </div>
-              </div>
-            ))
+              )
+            })
           ) : (
             <p className="no-comments">No comments yet. Be the first!</p>
           )}
