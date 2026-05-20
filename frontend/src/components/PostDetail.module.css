@@ -69,39 +69,70 @@
 }
 
 .like-btn,
+.dislike-btn,
 .delete-btn {
-  padding: 10px 16px;
-  border: 1px solid #ddd;
-  background: white;
-  border-radius: 5px;
+  padding: 10px 20px;
+  border: 1.5px solid #e8eaf0;
+  background: #f8f9ff;
+  border-radius: 30px;
   cursor: pointer;
-  font-weight: 600;
-  transition: all 0.3s;
+  font-weight: 700;
+  font-size: 14px;
+  transition:
+    background 0.22s,
+    border-color 0.22s,
+    color 0.22s,
+    transform 0.15s;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  user-select: none;
 }
 
 .like-btn {
-  color: #666;
+  color: #888;
 }
 
 .like-btn:hover {
-  border-color: #ff6b6b;
-  color: #ff6b6b;
-  background: #fff5f5;
+  border-color: #f43f5e;
+  color: #f43f5e;
+  background: #fff1f2;
+  transform: scale(1.05);
 }
 
 .like-btn.liked {
-  color: #ff6b6b;
-  border-color: #ff6b6b;
-  background: #fff5f5;
+  color: #f43f5e;
+  border-color: #f43f5e;
+  background: #fff1f2;
+}
+
+.dislike-btn {
+  color: #888;
+}
+
+.dislike-btn:hover {
+  border-color: #667eea;
+  color: #667eea;
+  background: #f0f4ff;
+  transform: scale(1.05);
+}
+
+.dislike-btn.disliked {
+  color: #667eea;
+  border-color: #667eea;
+  background: #f0f4ff;
 }
 
 .delete-btn {
-  color: #ff6b6b;
-  border-color: #ff6b6b;
+  color: #f43f5e;
+  border-color: #f43f5ee0;
+  background: #fff1f2;
 }
 
 .delete-btn:hover {
-  background: #fff5f5;
+  background: #ffe4e9;
+  border-color: #e11d48;
+  transform: scale(1.04);
 }
 
 .post-tags {
@@ -280,21 +311,36 @@
 }
 
 .comment-like {
-  background: none;
-  border: none;
+  background: #f8f9ff;
+  border: 1.5px solid #e8eaf0;
   color: #666;
   cursor: pointer;
   font-size: 13px;
-  padding: 0;
-  transition: color 0.3s;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    color 0.2s,
+    transform 0.15s;
+  user-select: none;
 }
 
 .comment-like:hover {
-  color: #ff6b6b;
+  color: #f43f5e;
+  border-color: #f43f5e;
+  background: #fff1f2;
+  transform: scale(1.06);
 }
 
 .comment-like.liked {
-  color: #ff6b6b;
+  color: #f43f5e;
+  border-color: #f43f5e;
+  background: #fff1f2;
 }
 
 .comment-delete-btn {

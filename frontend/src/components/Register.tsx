@@ -2,7 +2,7 @@ import { FC } from "react"
 import { useAppDispatch, useAppSelector } from "../app/hooks"
 import { register } from "../features/auth/authSlice"
 import { useState } from "react"
-import "./Register.module.css"
+import styles from "./Register.module.css"
 
 export const Register: FC = () => {
   const dispatch = useAppDispatch()
@@ -25,13 +25,13 @@ export const Register: FC = () => {
   }
 
   return (
-    <div className="register-container">
-      <form className="register-form" onSubmit={handleSubmit}>
+    <div className={styles["register-container"]}>
+      <form className={styles["register-form"]} onSubmit={handleSubmit}>
         <h2>Register</h2>
 
-        {error && <div className="error-message">{error}</div>}
+        {error && <div className={styles["error-message"]}>{error}</div>}
 
-        <div className="form-group">
+        <div className={styles["form-group"]}>
           <label htmlFor="username">Username</label>
           <input
             type="text"
@@ -44,7 +44,7 @@ export const Register: FC = () => {
           />
         </div>
 
-        <div className="form-group">
+        <div className={styles["form-group"]}>
           <label htmlFor="email">Email</label>
           <input
             type="email"
@@ -57,7 +57,7 @@ export const Register: FC = () => {
           />
         </div>
 
-        <div className="form-group">
+        <div className={styles["form-group"]}>
           <label htmlFor="password">Password</label>
           <input
             type="password"
@@ -70,7 +70,7 @@ export const Register: FC = () => {
           />
         </div>
 
-        <div className="form-group">
+        <div className={styles["form-group"]}>
           <label htmlFor="passwordConfirm">Confirm Password</label>
           <input
             type="password"
@@ -83,14 +83,15 @@ export const Register: FC = () => {
           />
         </div>
 
-        <button type="submit" disabled={loading} className="submit-btn">
+        <button type="submit" disabled={loading} className={styles["submit-btn"]}>
           {loading ? "Registering..." : "Register"}
         </button>
 
-        <p className="form-footer">
+        <p className={styles["form-footer"]}>
           Already have an account? <a href="/login">Login here</a>
         </p>
       </form>
     </div>
   )
 }
+

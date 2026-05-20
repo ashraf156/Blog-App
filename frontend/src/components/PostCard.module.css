@@ -1,11 +1,14 @@
+/* ===== PostCard ===== */
 .post-card {
-  background: white;
-  border-radius: 10px;
+  background: #fff;
+  border-radius: 14px;
   overflow: hidden;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  border: 1.5px solid #e8eaf0;
+  box-shadow: 0 2px 12px rgba(102, 126, 234, 0.07);
   transition:
-    transform 0.3s,
-    box-shadow 0.3s;
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
   cursor: pointer;
   display: flex;
   flex-direction: column;
@@ -13,16 +16,26 @@
 }
 
 .post-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+  transform: translateY(-6px);
+  box-shadow: 0 10px 30px rgba(102, 126, 234, 0.18);
+  border-color: #667eea;
 }
 
+/* ===== Post Image ===== */
 .post-image {
   width: 100%;
-  height: 200px;
+  height: 210px;
   object-fit: cover;
+  display: block;
+  border-bottom: 1.5px solid #e8eaf0;
+  transition: transform 0.35s ease;
 }
 
+.post-card:hover .post-image {
+  transform: scale(1.03);
+}
+
+/* ===== Post Content ===== */
 .post-content {
   padding: 20px;
   display: flex;
@@ -42,8 +55,8 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
-  color: #666;
+  font-size: 13px;
+  color: #555;
   font-weight: 500;
 }
 
@@ -52,61 +65,121 @@
   height: 32px;
   border-radius: 50%;
   object-fit: cover;
+  border: 2px solid #e8eaf0;
 }
 
 .category {
-  background: #f0f0f0;
-  color: #666;
+  background: linear-gradient(135deg, #667eea22, #764ba222);
+  color: #667eea;
   padding: 4px 12px;
   border-radius: 20px;
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  border: 1px solid #667eea33;
 }
 
+/* ===== Titles & Excerpt ===== */
 .post-title {
   font-size: 18px;
   font-weight: 700;
-  color: #333;
-  margin: 10px 0;
-  line-height: 1.3;
+  color: #1a1a2e;
+  margin: 8px 0 10px;
+  line-height: 1.35;
 }
 
 .post-excerpt {
-  color: #666;
+  color: #6b7280;
   font-size: 14px;
-  line-height: 1.6;
-  margin-bottom: 12px;
+  line-height: 1.65;
+  margin-bottom: 14px;
   flex: 1;
 }
 
+/* ===== Stats / Like / Dislike / Comment ===== */
 .post-stats {
   display: flex;
-  gap: 15px;
+  gap: 6px;
   margin-bottom: 12px;
-  font-size: 13px;
-  color: #888;
+  align-items: center;
+  flex-wrap: wrap;
 }
 
+.stat-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  border: 1.5px solid #e8eaf0;
+  background: #f8f9ff;
+  color: #555;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    color 0.2s,
+    transform 0.15s;
+  user-select: none;
+}
+
+.stat-btn:hover {
+  transform: scale(1.07);
+}
+
+.stat-btn.like-btn:hover,
+.stat-btn.like-btn.liked {
+  background: #fff1f2;
+  border-color: #f43f5e;
+  color: #f43f5e;
+}
+
+.stat-btn.dislike-btn:hover,
+.stat-btn.dislike-btn.disliked {
+  background: #f0f4ff;
+  border-color: #667eea;
+  color: #667eea;
+}
+
+.stat-btn.comment-btn {
+  cursor: default;
+}
+
+.stat-btn.comment-btn:hover {
+  background: #f0fff4;
+  border-color: #22c55e;
+  color: #22c55e;
+  transform: none;
+}
+
+/* ===== Tags ===== */
 .post-tags {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   flex-wrap: wrap;
   margin-bottom: 12px;
 }
 
 .tag {
-  background: #e6f0ff;
-  color: #0066cc;
-  padding: 4px 8px;
-  border-radius: 4px;
-  font-size: 12px;
+  background: #eef2ff;
+  color: #667eea;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
 }
 
+/* ===== Date ===== */
 .post-date {
   font-size: 12px;
-  color: #999;
+  color: #aaa;
+  margin-top: auto;
 }
 
+/* ===== Responsive ===== */
 @media (max-width: 768px) {
   .post-title {
     font-size: 16px;
@@ -117,6 +190,6 @@
   }
 
   .post-image {
-    height: 150px;
+    height: 160px;
   }
 }

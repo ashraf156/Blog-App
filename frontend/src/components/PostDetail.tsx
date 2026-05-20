@@ -1,4 +1,5 @@
-import { FC, useEffect } from "react"
+import { FC, useEffect, useState } from "react"
+import { useNavigate } from "react-router-dom"
 import { usePosts, useAppDispatch, useAuth, useComments } from "../app/hooks"
 import {
   getPostById,
@@ -13,8 +14,7 @@ import {
   likeComment,
   unlikeComment,
 } from "../features/comments/commentsSlice"
-import { useState } from "react"
-import "./PostDetail.module.css"
+import styles from "./PostDetail.module.css"
 
 interface PostDetailProps {
   postId: string
@@ -22,6 +22,7 @@ interface PostDetailProps {
 
 export const PostDetail: FC<PostDetailProps> = ({ postId }) => {
   const dispatch = useAppDispatch()
+  const navigate = useNavigate()
   const { currentPost, loading, error } = usePosts()
   const {
     comments,
@@ -31,6 +32,7 @@ export const PostDetail: FC<PostDetailProps> = ({ postId }) => {
   const { user } = useAuth()
   const [commentContent, setCommentContent] = useState("")
   const [isLiked, setIsLiked] = useState(false)
+  const [isDisliked, setIsDisliked] = useState(false)
   const [commentError, setCommentError] = useState("")
   const [editingCommentId, setEditingCommentId] = useState<string | null>(null)
   const [commentLikes, setCommentLikes] = useState<{ [key: string]: boolean }>(
@@ -141,41 +143,41 @@ export const PostDetail: FC<PostDetailProps> = ({ postId }) => {
   }
 
   if (loading) {
-    return <div className="post-detail-loading">Loading post...</div>
+    return <div className={styles["post-detail-loading"]}>Loading post...</div>
   }
 
   if (error || !currentPost) {
-    return <div className="post-detail-error">Post not found</div>
+    return <div className={styles["post-detail-error"]}>Post not found</div>
   }
 
   const isAuthor = user?._id === currentPost.author._id
 
   return (
-    <div className="post-detail-container">
-      <article className="post-detail">
+    <div className={styles["post-detail-container"]}>
+      <article className={styles["post-detail"]}>
         {currentPost.image && (
           <img
             src={currentPost.image}
             alt={currentPost.title}
-            className="post-detail-image"
+            className={styles["post-detail-image"]}
           />
         )}
 
-        <header className="post-detail-header">
+        <header className={styles["post-detail-header"]}>
           <h1>{currentPost.title}</h1>
 
-          <div className="post-detail-meta">
-            <div className="author-info">
+          <div className={styles["post-detail-meta"]}>
+            <div className={styles["author-info"]}>
               <img
                 src={
                   currentPost.author.avatar || "https://via.placeholder.com/50"
                 }
                 alt={currentPost.author.username}
-                className="author-avatar"
+                className={styles["author-avatar"]}
               />
               <div>
-                <p className="author-name">{currentPost.author.username}</p>
-                <p className="post-date">
+                <p className={styles["author-name"]}>{currentPost.author.username}</p>
+                <p className={styles["post-date"]}>
                   {new Date(currentPost.createdAt).toLocaleDateString("en-US", {
                     year: "numeric",
                     month: "long",
@@ -185,34 +187,62 @@ export const PostDetail: FC<PostDetailProps> = ({ postId }) => {
               </div>
             </div>
 
-            <div className="post-actions">
+            <div className={styles["post-actions"]}>
+              {/* Like Button */}
               <button
-                className={`like-btn ${isLiked ? "liked" : ""}`}
+                className={`${styles["like-btn"]} ${isLiked ? styles["liked"] : ""}`}
                 onClick={handleLike}
+                title={isLiked ? "Unlike" : "Like"}
               >
-                ❤️ {currentPost.likesCount}
+                {isLiked ? "❤️" : "🤍"} {currentPost.likesCount}
+              </button>
+
+              {/* Dislike Button */}
+              <button
+                className={`${styles["dislike-btn"]} ${isDisliked ? styles["disliked"] : ""}`}
+                onClick={() => {
+                  if (!user) { window.location.href = "/login"; return }
+                  setIsDisliked(prev => !prev)
+                  if (isLiked) setIsLiked(false)
+                }}
+                title={isDisliked ? "Remove dislike" : "Dislike"}
+              >
+                {isDisliked ? "👎" : "👎"} {isDisliked ? "Disliked" : "Dislike"}
               </button>
 
               {isAuthor && (
-                <button
-                  className="delete-btn"
-                  onClick={() => {
-                    if (confirm("Are you sure?")) {
-                      dispatch(deletePost(postId) as any)
-                      window.location.href = "/"
-                    }
-                  }}
-                >
-                  Delete
-                </button>
+                <>
+                  {/* Edit Button */}
+                  <button
+                    className={styles["like-btn"]}
+                    style={{ borderColor: "#667eea", color: "#667eea" }}
+                    onClick={() => navigate(`/edit-post/${postId}`)}
+                    title="Edit post"
+                  >
+                    ✏️ Edit
+                  </button>
+
+                  {/* Delete Button */}
+                  <button
+                    className={styles["delete-btn"]}
+                    onClick={() => {
+                      if (confirm("Are you sure?")) {
+                        dispatch(deletePost(postId) as any)
+                        window.location.href = "/"
+                      }
+                    }}
+                  >
+                    🗑️ Delete
+                  </button>
+                </>
               )}
             </div>
           </div>
 
           {currentPost.tags && currentPost.tags.length > 0 && (
-            <div className="post-tags">
+            <div className={styles["post-tags"]}>
               {currentPost.tags.map(tag => (
-                <span key={tag} className="tag">
+                <span key={tag} className={styles["tag"]}>
                   #{tag}
                 </span>
               ))}
@@ -220,13 +250,13 @@ export const PostDetail: FC<PostDetailProps> = ({ postId }) => {
           )}
         </header>
 
-        <div className="post-content">
+        <div className={styles["post-content"]}>
           {currentPost.content.split("\n").map((paragraph, i) => (
             <p key={i}>{paragraph}</p>
           ))}
         </div>
 
-        <footer className="post-footer">
+        <footer className={styles["post-footer"]}>
           <p>
             👁️ {currentPost.views} views • 💬 {currentPost.commentsCount}{" "}
             comments
@@ -234,15 +264,15 @@ export const PostDetail: FC<PostDetailProps> = ({ postId }) => {
         </footer>
       </article>
 
-      <section className="comments-section">
+      <section className={styles["comments-section"]}>
         <h2>Comments ({currentPost.commentsCount})</h2>
 
         {(commentError || commentsError) && (
-          <div className="error-message">{commentError || commentsError}</div>
+          <div className={styles["error-message"]}>{commentError || commentsError}</div>
         )}
 
         {user && (
-          <form className="comment-form" onSubmit={handleCommentSubmit}>
+          <form className={styles["comment-form"]} onSubmit={handleCommentSubmit}>
             <textarea
               value={commentContent}
               onChange={e => {
@@ -263,14 +293,14 @@ export const PostDetail: FC<PostDetailProps> = ({ postId }) => {
         )}
 
         {!user && (
-          <div className="comment-login">
+          <div className={styles["comment-login"]}>
             <p>
               <a href="/login">Login</a> to comment
             </p>
           </div>
         )}
 
-        <div className="comments-list">
+        <div className={styles["comments-list"]}>
           {commentsLoading && comments.length === 0 ? (
             <p>Loading comments...</p>
           ) : comments.length > 0 ? (
@@ -279,48 +309,49 @@ export const PostDetail: FC<PostDetailProps> = ({ postId }) => {
               const isCommentLiked = commentLikes[comment._id] || false
 
               return (
-                <div key={comment._id} className="comment">
-                  <div className="comment-header">
+                <div key={comment._id} className={styles["comment"]}>
+                  <div className={styles["comment-header"]}>
                     <img
                       src={
                         comment.author.avatar ||
                         "https://via.placeholder.com/40"
                       }
                       alt={comment.author.username}
-                      className="comment-avatar"
+                      className={styles["comment-avatar"]}
                     />
-                    <div className="comment-author">
-                      <p className="author-name">{comment.author.username}</p>
-                      <p className="comment-date">
+                    <div className={styles["comment-author"]}>
+                      <p className={styles["author-name"]}>{comment.author.username}</p>
+                      <p className={styles["comment-date"]}>
                         {new Date(comment.createdAt).toLocaleDateString()}
                       </p>
                     </div>
                     {isCommentAuthor && (
                       <button
-                        className="comment-delete-btn"
+                        className={styles["comment-delete-btn"]}
                         onClick={() => handleDeleteComment(comment._id)}
                         title="Delete comment"
                       >
-                        ✕
+                        🗑️
                       </button>
                     )}
                   </div>
 
-                  <p className="comment-content">{comment.content}</p>
+                  <p className={styles["comment-content"]}>{comment.content}</p>
 
-                  <div className="comment-actions">
+                  <div className={styles["comment-actions"]}>
                     <button
-                      className={`comment-like ${isCommentLiked ? "liked" : ""}`}
+                      className={`${styles["comment-like"]} ${isCommentLiked ? styles["liked"] : ""}`}
                       onClick={() => handleCommentLike(comment._id)}
+                      title={isCommentLiked ? "Unlike comment" : "Like comment"}
                     >
-                      ❤️ {comment.likesCount}
+                      {isCommentLiked ? "❤️" : "🤍"} {comment.likesCount}
                     </button>
                   </div>
                 </div>
               )
             })
           ) : (
-            <p className="no-comments">No comments yet. Be the first!</p>
+            <p className={styles["no-comments"]}>No comments yet. Be the first!</p>
           )}
         </div>
       </section>

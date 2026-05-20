@@ -2,7 +2,7 @@ import { FC, useEffect, useState } from "react"
 import { usePosts, useAppDispatch } from "../app/hooks"
 import { getAllPosts } from "../features/posts/postsSlice"
 import { PostCard } from "./PostCard"
-import "./Home.module.css"
+import styles from "./Home.module.css"
 
 export const Home: FC = () => {
   const dispatch = useAppDispatch()
@@ -26,19 +26,19 @@ export const Home: FC = () => {
   }
 
   if (loading && posts.length === 0) {
-    return <div className="home-loading">Loading posts...</div>
+    return <div className={styles["home-loading"]}>Loading posts...</div>
   }
 
   return (
-    <div className="home-container">
-      <div className="home-header">
+    <div className={styles["home-container"]}>
+      <div className={styles["home-header"]}>
         <h1>Welcome to BlogApp</h1>
         <p>Discover amazing stories from writers around the world</p>
       </div>
 
-      {error && <div className="error-message">{error}</div>}
+      {error && <div className={styles["error-message"]}>{error}</div>}
 
-      <div className="posts-grid">
+      <div className={styles["posts-grid"]}>
         {posts.length > 0 ? (
           posts.map(post => (
             <PostCard
@@ -50,14 +50,14 @@ export const Home: FC = () => {
             />
           ))
         ) : (
-          <div className="no-posts">
+          <div className={styles["no-posts"]}>
             No posts yet. Be the first to create one!
           </div>
         )}
       </div>
 
       {totalPages > 1 && (
-        <div className="pagination">
+        <div className={styles["pagination"]}>
           <button disabled={page === 1} onClick={handlePreviousPage}>
             ← Previous
           </button>

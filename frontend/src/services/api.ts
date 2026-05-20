@@ -22,7 +22,14 @@ axiosInstance.interceptors.request.use(config => {
 axiosInstance.interceptors.response.use(
   response => response,
   error => {
-    if (error.response?.status === 401) {
+    // Only force-logout on 401 when user is NOT on a public auth route.
+    // This prevents the "invalid credentials" 401 from redirecting away
+    // from the login page before the error message can be displayed.
+    const isAuthRoute =
+      window.location.pathname === "/login" ||
+      window.location.pathname === "/register"
+
+    if (error.response?.status === 401 && !isAuthRoute) {
       localStorage.removeItem("token")
       localStorage.removeItem("user")
       window.location.href = "/login"

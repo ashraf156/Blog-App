@@ -82,7 +82,7 @@ export const Footer: FC = () => {
                 <a href="#cookies">Cookie Policy</a>
               </li>
               <li>
-                <a href="#contact">Contact</a>
+                <a href="#contact">Contact 01223826043</a>
               </li>
             </ul>
           </div>
@@ -94,10 +94,10 @@ export const Footer: FC = () => {
         {/* Bottom Section */}
         <div className={styles.bottom}>
           <p className={styles.copyright}>
-            © {currentYear} BlogApp. All rights reserved.
+            © {currentYear} BlogApp. All rights reserved to ashraf.shehata156@gmail.com.
           </p>
           <p className={styles.tagline}>
-            Made with <span className={styles.heart}>💙</span> for creators
+            Made with <span className={styles.heart}>Ashraf Hamed</span> for creators
           </p>
         </div>
       </div>

@@ -1,11 +1,12 @@
-import { FC } from "react"
+import { FC, useState } from "react"
+import { useNavigate } from "react-router-dom"
 import { useAppDispatch, useAppSelector } from "../app/hooks"
 import { login } from "../features/auth/authSlice"
-import { useState } from "react"
-import "./Login.module.css"
+import styles from "./Login.module.css"
 
 export const Login: FC = () => {
   const dispatch = useAppDispatch()
+  const navigate = useNavigate()
   const { loading, error } = useAppSelector(state => state.auth)
   const [formData, setFormData] = useState({
     email: "",
@@ -19,17 +20,22 @@ export const Login: FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    dispatch(login(formData) as any)
+    dispatch(login(formData) as any).then((result: any) => {
+      // Navigate to home on successful login
+      if (result.meta?.requestStatus === "fulfilled") {
+        navigate("/")
+      }
+    })
   }
 
   return (
-    <div className="login-container">
-      <form className="login-form" onSubmit={handleSubmit}>
+    <div className={styles["login-container"]}>
+      <form className={styles["login-form"]} onSubmit={handleSubmit}>
         <h2>Login</h2>
 
-        {error && <div className="error-message">{error}</div>}
+        {error && <div className={styles["error-message"]}>{error}</div>}
 
-        <div className="form-group">
+        <div className={styles["form-group"]}>
           <label htmlFor="email">Email</label>
           <input
             type="email"
@@ -42,7 +48,7 @@ export const Login: FC = () => {
           />
         </div>
 
-        <div className="form-group">
+        <div className={styles["form-group"]}>
           <label htmlFor="password">Password</label>
           <input
             type="password"
@@ -55,11 +61,11 @@ export const Login: FC = () => {
           />
         </div>
 
-        <button type="submit" disabled={loading} className="submit-btn">
+        <button type="submit" disabled={loading} className={styles["submit-btn"]}>
           {loading ? "Logging in..." : "Login"}
         </button>
 
-        <p className="form-footer">
+        <p className={styles["form-footer"]}>
           Don't have an account? <a href="/register">Register here</a>
         </p>
       </form>
